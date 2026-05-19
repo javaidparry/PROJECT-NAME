@@ -1,0 +1,30 @@
+from flask import Flask, request, render_template
+import pickle
+import numpy as np
+
+app = Flask(__name__)
+
+# Load model
+model = pickle.load(open('model.pkl', 'rb'))
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/predict', methods=['POST'])
+def predict():
+
+    area = float(request.form['area'])
+    bedrooms = float(request.form['bedrooms'])
+    age = float(request.form['age'])
+
+    input_data = np.array([[area, bedrooms, age]])
+    prediction = model.predict(input_data)
+
+    return render_template(
+        'index.html',
+        prediction_text=f"Estimated Price: ₹ {prediction[0]:.2f} Lakhs"
+    )
+
+if __name__ == "__main__":
+    app.run(debug=True)
